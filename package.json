@@ -1,0 +1,21 @@
+{
+  "name": "vitta-gems-backend",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "pm2 start ecosystem.config.js",
+    "dev": "bash start-dev-services.sh",
+    "stop": "bash stop-all-services.sh",
+    "restart": "pm2 restart all",
+    "build": "npm run build:all",
+    "build:all": "cd auth-service && npm run build && cd ../admin-service && npm run build && cd ../token-service && npm run build && cd ../docs && npm run build && cd .."
+  },
+  "devDependencies": {
+    "@types/node": "^18.0.0",
+    "ts-node": "^10.8.1",
+    "typescript": "^4.7.4"
+  },
+  "dependencies": {
+    "bash": "^0.0.1",
+    "pm2": "^6.0.13"
+  }
+}

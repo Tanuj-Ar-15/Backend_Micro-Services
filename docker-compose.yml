@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Gyan@1234
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "4011:4011"
+    environment:
+      - NODE_ENV=development
+      - PORT=4011
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=Gyan@1234
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./auth-service:/app
+      - /app/node_modules
+
+  admin-service:
+    build: ./admin-service
+    ports:
+      - "4013:4013"
+    environment:
+      - NODE_ENV=development
+      - PORT=4013
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=Gyan@1234
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./admin-service:/app
+      - /app/node_modules
+
+  gateway-service:
+    build: ./gateway-service
+    ports:
+      - "4015:4015"
+    environment:
+      - PORT=4015
+      - AUTH_SERVICE_URL=http://auth-service:4011
+      - TOKEN_SERVICE_URL=http://token-service:4012
+      - ADMIN_SERVICE_URL=http://admin-service:4013
+      - DOCS_SERVICE_URL=http://docs-service:4014
+    depends_on:
+      - auth-service
+      - admin-service
+    volumes:
+      - ./gateway-service:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:

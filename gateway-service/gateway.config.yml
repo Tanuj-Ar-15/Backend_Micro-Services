@@ -1,0 +1,90 @@
+http:
+  port: 4015
+
+apiEndpoints:
+  auth:
+    host: localhost
+    paths: '/auth-service/*'
+  admin:
+    host: localhost
+    paths: '/admin-service/*'
+  token:
+    host: localhost
+    paths: '/token-service/*'
+  docs:
+    host: localhost
+    paths: '/docs/*'
+
+serviceEndpoints:
+  auth-service:
+    url: 'http://localhost:4011'
+  admin-service:
+    url: 'http://localhost:4013'
+  token-service:
+    url: 'http://localhost:4012'
+  docs-service:
+    url: 'http://localhost:4014'
+
+policies:
+  - cors
+  - expression
+  - log
+  - proxy
+  - rate-limit
+
+pipelines:
+  auth-pipeline:
+    apiEndpoints:
+      - auth
+    policies:
+      - cors:
+          - action:
+              origin: true
+              credentials: true
+      - rate-limit:
+          - action:
+              max: 100
+              windowMs: 60000
+      - proxy:
+          - action:
+              serviceEndpoint: auth-service
+              changeOrigin: true
+
+  admin-pipeline:
+    apiEndpoints:
+      - admin
+    policies:
+      - cors:
+          - action:
+              origin: true
+              credentials: true
+      - proxy:
+          - action:
+              serviceEndpoint: admin-service
+              changeOrigin: true
+
+  token-pipeline:
+    apiEndpoints:
+      - token
+    policies:
+      - cors:
+          - action:
+              origin: true
+              credentials: true
+      - proxy:
+          - action:
+              serviceEndpoint: token-service
+              changeOrigin: true
+
+  docs-pipeline:
+    apiEndpoints:
+      - docs
+    policies:
+      - cors:
+          - action:
+              origin: true
+              credentials: true
+      - proxy:
+          - action:
+              serviceEndpoint: docs-service
+              changeOrigin: true

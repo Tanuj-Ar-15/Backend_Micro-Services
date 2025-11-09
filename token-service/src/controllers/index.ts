@@ -1,0 +1,1 @@
+export *as tokenController from './token.controller';

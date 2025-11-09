@@ -1,0 +1,67 @@
+paths:
+  /token/create:
+    post:
+      summary: Create a stable token entry
+      description: Creates a new stable token record for the authenticated user.
+      tags: [Stable Token]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - ChainId
+                - address
+                - symbol
+                - decimals
+                - token
+                - type
+                - expires
+              properties:
+                ChainId:
+                  type: number
+                  example: 1
+                address:
+                  type: string
+                  description: Smart contract address of the token
+                  example: "0xAbC12345dEf67890abcdef1234567890AbCdEf12"
+                symbol:
+                  type: string
+                  example: "USDT"
+                decimals:
+                  type: number
+                  example: 18
+                token:
+                  type: string
+                  description: JWT or generated token
+                  example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+                type:
+                  type: string
+                  description: Token type
+                  enum: [access, refresh, resetPassword, verifyEmail]
+                  example: "access"
+                expires:
+                  type: string
+                  format: date-time
+                  example: "2025-12-31T23:59:59.000Z"
+      responses:
+        "201":
+          description: Successfully created stable token entry
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tokenId:
+                    type: string
+                    example: "672e3af76325c71ec721f6e1"
+                  message:
+                    type: string
+                    example: "Token created successfully"
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'

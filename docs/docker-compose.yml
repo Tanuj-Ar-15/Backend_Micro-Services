@@ -1,0 +1,35 @@
+version: '3'
+
+services:
+  node-app:
+    build: .
+    image: node-app
+    environment:
+      - MONGO_URI=mongodb://localhost:27017/vittagems_db
+      - NODE_ENV=development
+    ports:
+      - '3000:3000'
+    depends_on:
+      - mongo
+    volumes:
+      - .:/usr/src/node-app
+    networks:
+      - node-network
+
+  mongo:
+    image: mongo:6.0
+    environment:
+      - MONGO_INITDB_DATABASE=vittagems_db
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - node-network
+
+volumes:
+  mongo_data:
+
+networks:
+  node-network:
+    driver: bridge
